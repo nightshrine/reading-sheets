@@ -1,0 +1,3 @@
+.DS_Store
+# tools/build.py が作る。GitHub Actions が公開のたびに作り直すのでコミットしない
+site/sheets.json

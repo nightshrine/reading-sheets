@@ -1,0 +1,41 @@
+# main に入ると、site/sheets/ から一覧（site/sheets.json）を作って site/ を GitHub Pages に公開する。
+# 雛形は github-pages-deploy スキルの deploy-static.yml（2026-11-27 に nightshrine/math-map で成功を確認）。
+# sheets.json の追加日は git の履歴から取るので、checkout は全履歴にする。
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 tools/build.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

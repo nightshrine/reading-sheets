@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Reading Sheets</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c10'/%3E%3Cg fill='%233ddc97'%3E%3Crect x='7' y='8' width='18' height='3' rx='1.5'/%3E%3Crect x='7' y='14.5' width='18' height='3' rx='1.5'/%3E%3Crect x='7' y='21' width='11' height='3' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400..700&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0a0c10; --card: #12151c; --card2: #181c25; --ink: #f2f3f7; --sub: #8b92a5; --line: #232836;
+  --accent: #f2f3f7; --accent-ink: #0a0c10; --wash: rgba(255, 255, 255, .05);
+  --ok: #3ddc97; --okbg: rgba(61, 220, 151, .12);
+  --mast: #f5bd4f; --mastbg: rgba(245, 189, 79, .13);
+  --warn: #ff8a4c; --warnbg: rgba(255, 138, 76, .13); --danger: #ff6b5e;
+  --track: #1f2430;
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 24px 40px -28px rgba(0, 0, 0, .7);
+  --f-ui: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+  --f-disp: "Barlow Condensed", "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --f-word: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Hiragino Sans", serif;
+  --f-zh: "PingFang SC", "PingFang TC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", var(--f-ui);
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --z: 1;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f3f3ef; --card: #ffffff; --card2: #f8f8f5; --ink: #0d0f13; --sub: #646a78; --line: #e1e1da;
+    --accent: #0d0f13; --accent-ink: #ffffff; --wash: rgba(13, 15, 19, .045);
+    --ok: #0a875a; --okbg: #e2f3eb;
+    --mast: #a06e00; --mastbg: #fcf2d6;
+    --warn: #c2500f; --warnbg: #fdeadb; --danger: #c0392b;
+    --track: #e8e8e2;
+    --shadow: 0 1px 2px rgba(13, 15, 19, .04), 0 18px 32px -26px rgba(13, 15, 19, .22);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.7 var(--f-ui); }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+.wrap { max-width: 800px; margin: 0 auto; padding: 0 18px 90px; }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.bar-in { max-width: 800px; margin: 0 auto; padding: 9px 18px; display: flex; align-items: center; gap: 10px; min-height: 54px; }
+.brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font: 600 19px/1 var(--f-disp); letter-spacing: .06em; text-transform: uppercase; }
+.brand svg { width: 24px; height: 24px; flex: none; }
+.back { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--sub); white-space: nowrap; }
+.back:hover { color: var(--ink); }
+.ttl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sub); font-size: 13px; }
+.sp { flex: 1; }
+.seg { display: inline-flex; gap: 6px; flex: none; }
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.btn:hover { background: var(--card2); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.sq { padding: 6px 9px; min-width: 34px; }
+.btn.danger { color: var(--danger); }
+.btn.warn { color: var(--warn); border-color: var(--warn); }
+
+/* library */
+.hero { padding: 38px 0 6px; }
+.hero h1 { font: 700 clamp(40px, 9vw, 64px)/.9 var(--f-disp); text-transform: uppercase; letter-spacing: .01em; margin: 0; }
+.hero h1 span { color: var(--ok); }
+.hero p { color: var(--sub); margin: 14px 0 0; max-width: 36em; }
+.stats { display: flex; gap: 22px; margin-top: 18px; }
+.stats div { font: 700 30px/1 var(--f-disp); font-variant-numeric: tabular-nums; }
+.stats small { display: block; font: 500 11px/1.4 var(--f-ui); color: var(--sub); letter-spacing: .08em; text-transform: uppercase; margin-top: 4px; }
+.resume { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 14px 16px; text-decoration: none;
+  background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--ok); border-radius: 14px; box-shadow: var(--shadow); }
+.resume:hover { background: var(--card2); }
+.resume .k { font: 600 12px/1 var(--f-disp); letter-spacing: .12em; text-transform: uppercase; color: var(--ok); }
+.resume .t { font-weight: 650; margin-top: 4px; }
+.resume .m { color: var(--sub); font-size: 12px; }
+.resume .go { margin-left: auto; font-size: 20px; color: var(--sub); }
+.tools { display: flex; gap: 8px; align-items: center; margin: 26px 0 4px; }
+.search { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 9px 14px; }
+.editbox { margin-top: 12px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 14px; background: var(--card2); font-size: 13px; color: var(--sub); }
+.editbox p { margin: 0 0 10px; }
+.editbox .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.field { border: 1px solid var(--line); background: var(--bg); border-radius: 9px; padding: 6px 10px; min-width: 0; }
+.folder { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.fhead { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 16px; border: 0; background: none; text-align: left; }
+.fhead .name { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; }
+.fhead .cnt { color: var(--sub); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chev { color: var(--sub); transition: transform .18s; width: 14px; height: 14px; flex: none; }
+.folder.closed .chev { transform: rotate(-90deg); }
+.folder.closed .list { display: none; }
+.fhead input.fname { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; }
+.list { border-top: 1px solid var(--line); }
+.sheet { display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-decoration: none; }
+.sheet + .sheet { border-top: 1px solid var(--line); }
+a.sheet:hover { background: var(--wash); }
+.sheet .main { flex: 1; min-width: 0; }
+.sheet .t { font-weight: 600; line-height: 1.45; }
+.sheet .m { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--sub); font-size: 12px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.sheet .m .at { color: var(--ok); }
+.sheet .m .done { color: var(--mast); }
+.prog { height: 3px; max-width: 240px; margin-top: 7px; background: var(--track); border-radius: 2px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--ok); }
+.pill { font: 600 10px/1.6 var(--f-mono); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; color: var(--sub); }
+.sheet select { max-width: 42%; }
+.newin { display: flex; gap: 6px; margin-top: 8px; }
+.empty { padding: 12px 16px; color: var(--sub); font-size: 13px; border-top: 1px solid var(--line); }
+.none { color: var(--sub); text-align: center; padding: 30px 0; }
+.foot { color: var(--sub); font-size: 12px; margin-top: 40px; line-height: 1.8; }
+.err { color: var(--warn); padding: 40px 0; }
+
+/* sheet */
+.shead { padding: 30px 0 6px; }
+.shead .ch { font: 600 13px/1 var(--f-disp); letter-spacing: .14em; text-transform: uppercase; color: var(--ok); }
+.shead h1 { font: 600 clamp(27px, 5.4vw, 40px)/1.15 var(--f-word); margin: 10px 0 12px; letter-spacing: -.005em; }
+.zh .shead h1 { font-family: var(--f-zh); }
+.shead .m { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--sub); font-size: 13px; }
+.shead .m a { color: var(--sub); }
+.shead .m a:hover { color: var(--ink); }
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 18px 0 4px; padding: 12px 14px;
+  border-radius: 12px; background: var(--okbg); color: var(--ink); font-size: 14px; }
+.banner .btn { margin-left: auto; }
+.help { margin: 16px 0 0; color: var(--sub); font-size: 12px; }
+.intro { margin: 18px 0 6px; padding: 12px 16px; border-radius: 12px; background: var(--card2); color: var(--sub); font-size: 14px; }
+.intro p, .intro ul { margin: 6px 0; }
+.intro ul { padding-left: 1.2em; }
+.chap { font: 700 24px/1.2 var(--f-disp); text-transform: uppercase; letter-spacing: .03em; margin: 44px 0 0; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.card { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; padding: 22px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 70px; }
+.num { font: 600 16px/1 var(--f-disp); color: var(--sub); text-align: right; padding-top: .45em; font-variant-numeric: tabular-nums; }
+.en { margin: 0 0 8px; font: 450 calc(1.34rem * var(--z))/1.45 var(--f-word); }
+.zh .en { font: 500 calc(1.3rem * var(--z))/1.6 var(--f-zh); }
+.py { margin: -2px 0 10px; color: var(--sub); font-style: italic; font-size: calc(.95rem * var(--z)); }
+.tr { margin: 0 0 10px; font-weight: 600; font-size: calc(1.02rem * var(--z)); transition: filter .15s; }
+.tr p { margin: 0; }
+.tr p + p { margin-top: 4px; }
+.other { margin: 0 0 8px; color: var(--sub); font-size: calc(.95rem * var(--z)); }
+.notes { list-style: none; margin: 0; padding: 0; font-size: calc(.92rem * var(--z)); line-height: 1.75; }
+.notes li { display: flex; gap: 9px; padding: 3px 0; }
+.notes li.d1 { padding-left: 22px; }
+.notes li.d2 { padding-left: 44px; }
+.tag { flex: none; align-self: flex-start; margin-top: .3em; padding: 0 6px; border-radius: 6px; font: 600 10.5px/1.75 var(--f-mono); background: var(--wash); color: var(--sub); }
+.tag.g { background: var(--mastbg); color: var(--mast); }
+.tag.w { background: var(--okbg); color: var(--ok); }
+.tag.s { background: var(--warnbg); color: var(--warn); }
+code { font: .88em var(--f-mono); padding: 0 4px; border-radius: 5px; background: var(--wash); border: 1px solid var(--line); }
+.nbtn { display: none; margin: 2px 0 8px; padding: 3px 10px; font-size: 12px; }
+.notes strong { font-family: var(--f-word); font-size: 1.06em; }
+.hide-tr .nbtn { display: inline-block; }
+.hide-tr .tr { filter: blur(7px); cursor: pointer; -webkit-user-select: none; user-select: none; }
+.hide-tr .card.show-tr .tr { filter: none; cursor: auto; -webkit-user-select: auto; user-select: auto; }
+.hide-notes .notes { display: none; }
+.hide-notes .nbtn { display: inline-block; }
+.hide-notes .card.show-notes .notes { display: block; margin-top: 8px; }
+
+.end { margin-top: 30px; text-align: center; }
+
+@media (max-width: 600px) {
+  .brand span { display: none; }
+  .bar-in { gap: 8px; padding: 8px 12px; }
+  .wrap { padding: 0 14px 80px; }
+  .btn { padding: 6px 10px; }
+  .btn.sq { min-width: 30px; padding: 6px 7px; }
+  .card { grid-template-columns: minmax(0, 1fr); }
+  .num { text-align: left; padding: 0 0 6px; font-size: 14px; }
+  .sheet { flex-wrap: wrap; }
+  .sheet select { max-width: 100%; width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in" id="bar"></div></div>
+<main id="app"></main>
+<script>
+"use strict";
+// 一覧（sheets.json）は tools/build.py が site/sheets/<サイト名>/<スラッグ>.md から作る。
+// フォルダの名前・順番・どのシートをどのフォルダに入れるかは、見ている人が変えられる（ブラウザの localStorage に保存）。
+// 初期状態はサイトごと（リポジトリのフォルダのとおり）。Listening Sheets と同じ作り（nightshrine/listening-sheets）。
+// nightshrine.github.io の他のページと localStorage を共有するので、キーは rsheets.* だけを使う。
+const K = { layout: "rsheets.layout.v1", prefs: "rsheets.prefs.v1", pos: "rsheets.pos.v1", last: "rsheets.last.v1" };
+const UNSORTED = "未分類";
+const ZOOM = [0.88, 1, 1.12, 1.26, 1.4];
+const ICON = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor" opacity=".08"/><g fill="var(--ok)"><rect x="7" y="8" width="18" height="3" rx="1.5"/><rect x="7" y="14.5" width="18" height="3" rx="1.5"/><rect x="7" y="21" width="11" height="3" rx="1.5"/></g></svg>`;
+const CHEV = `<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $("#app"), bar = $("#bar");
+const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? Object.assign(d, v) : d; } catch (e) { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できない環境では保存しない */ } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const blankLayout = () => ({ order: [], alias: {}, assign: {}, closed: {} });
+
+let SHEETS = [];
+let LAYOUT = read(K.layout, blankLayout());
+const PREFS = read(K.prefs, { tr: false, notes: false, z: 1 });  // 最初は英文だけ。答え合わせで開く
+const POS = read(K.pos, {});
+let editing = false, query = "", libScroll = 0, onLib = false, io = null, saveTimer = 0;
+
+// ---------- フォルダ（見ている人が変えられる並び） ----------
+const byPath = p => SHEETS.find(s => s.p === p);
+const defFolder = s => LAYOUT.alias[s.c] || s.c;
+const folderOf = s => LAYOUT.assign[s.p] || defFolder(s);
+const sortSheets = (a, b) => (b.d || "").localeCompare(a.d || "") || a.t.localeCompare(b.t, "en", { sensitivity: "base" });
+
+function folderList() {
+  const by = new Map();
+  for (const s of SHEETS) { const f = folderOf(s); if (!by.has(f)) by.set(f, []); by.get(f).push(s); }
+  const rest = [...by.keys()].filter(n => !LAYOUT.order.includes(n))
+    .sort((a, b) => (a === UNSORTED) - (b === UNSORTED) || a.localeCompare(b, "ja", { sensitivity: "base" }));
+  return [...LAYOUT.order.filter(n => by.has(n) || editing), ...rest]
+    .map(name => ({ name, sheets: (by.get(name) || []).sort(sortSheets) }));
+}
+const currentOrder = () => { const e = editing; editing = true; const o = folderList().map(f => f.name); editing = e; return o; };
+const uniq = a => [...new Set(a)];
+
+function normalize() {
+  for (const c of Object.keys(LAYOUT.alias)) if (LAYOUT.alias[c] === c) delete LAYOUT.alias[c];
+  for (const p of Object.keys(LAYOUT.assign)) { const s = byPath(p); if (!s || LAYOUT.assign[p] === defFolder(s)) delete LAYOUT.assign[p]; }
+  write(K.layout, LAYOUT);
+}
+function renameFolder(old, nu) {
+  nu = nu.trim();
+  if (!nu || nu === old) return false;
+  const order = currentOrder().map(n => (n === old ? nu : n));
+  for (const s of SHEETS) if (defFolder(s) === old) LAYOUT.alias[s.c] = nu;
+  for (const p of Object.keys(LAYOUT.assign)) if (LAYOUT.assign[p] === old) LAYOUT.assign[p] = nu;
+  if (LAYOUT.closed[old]) { LAYOUT.closed[nu] = true; delete LAYOUT.closed[old]; }
+  LAYOUT.order = uniq(order);
+  normalize();
+  return true;
+}
+function moveSheet(p, f) {
+  f = f.trim();
+  const s = byPath(p);
+  if (!s || !f) return;
+  const order = uniq([...currentOrder(), f]);
+  if (f === defFolder(s)) delete LAYOUT.assign[p]; else LAYOUT.assign[p] = f;
+  LAYOUT.order = order;
+  normalize();
+}
+function shiftFolder(name, d) {
+  const o = currentOrder(), i = o.indexOf(name), j = i + d;
+  if (i < 0 || j < 0 || j >= o.length) return;
+  [o[i], o[j]] = [o[j], o[i]];
+  LAYOUT.order = o;
+  normalize();
+}
+function addFolder(name) {
+  name = name.trim();
+  const o = currentOrder();
+  if (!name || o.includes(name)) return false;
+  LAYOUT.order = [...o, name];
+  normalize();
+  return true;
+}
+function dropFolder(name) {
+  if (SHEETS.some(s => folderOf(s) === name)) return;
+  LAYOUT.order = currentOrder().filter(n => n !== name);
+  delete LAYOUT.closed[name];
+  normalize();
+}
+
+// ---------- 画面の切り替え ----------
+const sheetHash = p => "#/s/" + encodeURIComponent(p);
+function route() {
+  const m = location.hash.match(/^#\/s\/(.+)$/);
+  if (m) { if (onLib) libScroll = window.scrollY; onLib = false; openSheet(decodeURIComponent(m[1])); }
+  else { const back = !onLib; onLib = true; renderLib(back); }
+}
+function setBar(html) { bar.innerHTML = html; }
+
+// ---------- 一覧 ----------
+function posText(s) {
+  const ps = POS[s.p];
+  if (!ps) return "";
+  if ((ps.m || 0) + 1 >= s.n) return `<span class="done">読了</span>`;
+  return `<span class="at">続き #${esc(ps.num || ps.i + 1)}</span>`;
+}
+function progBar(s) {
+  const ps = POS[s.p];
+  if (!ps) return "";
+  const pct = Math.min(100, Math.round(((ps.m || 0) + 1) / s.n * 100));
+  return `<div class="prog"><i style="width:${pct}%"></i></div>`;
+}
+function renderLib(restore) {
+  if (io) { io.disconnect(); io = null; }
+  document.title = "Reading Sheets";
+  document.body.className = "";
+  setBar(`<a class="brand" href="#/">${ICON}<span>Reading Sheets</span></a><span class="sp"></span>`);
+  const folders = folderList();
+  const chans = new Set(SHEETS.map(s => s.c)).size;
+  const sents = SHEETS.reduce((a, s) => a + s.n, 0);
+  let h = `<div class="wrap"><section class="hero"><h1>Reading<br><span>Sheets</span></h1>
+    <p>英語のニュース記事を 1 文ずつ、日本語訳と単語・文法の解説つきで読むシート。まず英文だけを読み、答え合わせで訳と解説を開く使い方を想定しています。</p>
+    <div class="stats"><div>${SHEETS.length}<small>sheets</small></div><div>${chans}<small>sources</small></div><div>${sents.toLocaleString()}<small>sentences</small></div></div></section>`;
+  const last = read(K.last, {}).p, ls = last && byPath(last);
+  if (ls && POS[ls.p] && !editing) {
+    h += `<a class="resume" href="${sheetHash(ls.p)}"><div><div class="k">Continue</div><div class="t">${esc(ls.t)}</div>
+      <div class="m">${esc(folderOf(ls))} · #${esc(POS[ls.p].num || POS[ls.p].i + 1)} まで読んだ</div></div><span class="go">→</span></a>`;
+  }
+  h += `<div class="tools"><input class="search" id="q" type="search" placeholder="タイトル・サイトで探す" value="${esc(query)}" autocomplete="off">
+    <button class="btn" data-act="edit" aria-pressed="${editing}">${editing ? "編集を終える" : "フォルダを編集"}</button></div>`;
+  if (editing) {
+    h += `<div class="editbox"><p>フォルダの名前を書き換える・↑↓で並べ替える・シートごとに入れるフォルダを選ぶ、ができます。変更はこのブラウザにだけ保存されます。</p>
+      <div class="row"><input class="field" id="newf" placeholder="新しいフォルダの名前"><button class="btn" data-act="newf">フォルダを作る</button>
+      <span class="sp"></span><button class="btn danger" data-act="reset">初期状態（サイトごと）に戻す</button></div></div>`;
+  }
+  const names = folders.map(f => f.name);
+  for (const [fi, f] of folders.entries()) {
+    const closed = !editing && LAYOUT.closed[f.name];
+    h += `<section class="folder${closed ? " closed" : ""}" data-f="${esc(f.name)}">`;
+    if (editing) {
+      h += `<div class="fhead"><input class="field fname" value="${esc(f.name)}" data-old="${esc(f.name)}" aria-label="フォルダ名">
+        <span class="cnt">${f.sheets.length}</span>
+        <button class="btn sq" data-act="up" ${fi === 0 ? "disabled" : ""} aria-label="上へ">↑</button>
+        <button class="btn sq" data-act="down" ${fi === folders.length - 1 ? "disabled" : ""} aria-label="下へ">↓</button>
+        ${f.sheets.length ? "" : `<button class="btn sq danger" data-act="del" aria-label="フォルダを消す">×</button>`}</div>`;
+    } else {
+      h += `<button class="fhead" data-act="fold" aria-expanded="${!closed}">${CHEV}<span class="name">${esc(f.name)}</span><span class="cnt">${f.sheets.length}</span></button>`;
+    }
+    h += `<div class="list">`;
+    if (!f.sheets.length) h += `<div class="empty">空のフォルダ。下のシートの「フォルダ」で選ぶと入ります。</div>`;
+    for (const s of f.sheets) {
+      const meta = `<span>${s.n} 文</span>${s.l === "zh" ? `<span class="pill">中文</span>` : ""}${f.name !== s.c ? `<span>${esc(s.c)}</span>` : ""}${posText(s)}`;
+      const hay = esc((s.t + " " + s.c + " " + f.name + " " + s.s).toLowerCase());
+      if (editing) {
+        const opts = names.map(n => `<option value="${esc(n)}"${n === f.name ? " selected" : ""}>${esc(n)}</option>`).join("");
+        h += `<div class="sheet" data-p="${esc(s.p)}" data-hay="${hay}"><div class="main"><div class="t">${esc(s.t)}</div><div class="m">${meta}</div>
+          <div class="newin" hidden><input class="field" placeholder="新しいフォルダの名前"><button class="btn" data-act="mvnew">移す</button></div></div>
+          <select class="field mv" aria-label="フォルダ">${opts}<option value="__new">＋ 新しいフォルダ…</option></select></div>`;
+      } else {
+        h += `<a class="sheet" href="${sheetHash(s.p)}" data-hay="${hay}"><div class="main"><div class="t">${esc(s.t)}</div><div class="m">${meta}</div>${progBar(s)}</div></a>`;
+      }
+    }
+    h += `</div></section>`;
+  }
+  h += `<p class="none" id="none" hidden>見つかりませんでした</p>
+    <p class="foot">各記事の内容の権利は、それぞれの発行元にあります。シートは個人の英語学習のために、記事の本文に日本語訳と解説を付けたものです。<br>
+    読んだ位置・フォルダの並びは、このブラウザに保存されます。</p></div>`;
+  app.innerHTML = h;
+  filterLib();
+  window.scrollTo(0, restore ? libScroll : 0);
+}
+function filterLib() {
+  const q = query.trim().toLowerCase();
+  let any = false;
+  for (const sec of $$(".folder", app)) {
+    let n = 0;
+    for (const row of $$(".sheet", sec)) { const hit = !q || row.dataset.hay.includes(q); row.hidden = !hit; n += hit; }
+    sec.hidden = q && !n;
+    sec.classList.toggle("closed", !q && !editing && !!LAYOUT.closed[sec.dataset.f]);
+    if (q && n) sec.classList.remove("closed");
+    any = any || !sec.hidden;
+  }
+  const none = $("#none");
+  if (none) none.hidden = any;
+}
+
+app.addEventListener("input", e => { if (e.target.id === "q") { query = e.target.value; filterLib(); } });
+app.addEventListener("change", e => {
+  const t = e.target;
+  if (t.classList.contains("fname")) { if (!renameFolder(t.dataset.old, t.value)) t.value = t.dataset.old; else relib(); }
+  if (t.classList.contains("mv")) {
+    const row = t.closest(".sheet");
+    if (t.value === "__new") { const box = $(".newin", row); box.hidden = false; $("input", box).focus(); return; }
+    moveSheet(row.dataset.p, t.value); relib();
+  }
+});
+app.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const t = e.target;
+  if (t.classList.contains("fname")) t.blur();
+  else if (t.id === "newf") $('[data-act="newf"]').click();
+  else if (t.closest(".newin")) $('[data-act="mvnew"]', t.closest(".newin")).click();
+});
+let resetArmed = 0;
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return sheetClick(e);
+  const act = b.dataset.act, sec = b.closest(".folder"), f = sec && sec.dataset.f;
+  if (act === "fold") { LAYOUT.closed[f] = !LAYOUT.closed[f]; if (!LAYOUT.closed[f]) delete LAYOUT.closed[f]; write(K.layout, LAYOUT); sec.classList.toggle("closed"); b.setAttribute("aria-expanded", !sec.classList.contains("closed")); }
+  else if (act === "edit") { editing = !editing; relib(); }
+  else if (act === "up" || act === "down") { shiftFolder(f, act === "up" ? -1 : 1); relib(); }
+  else if (act === "del") { dropFolder(f); relib(); }
+  else if (act === "newf") { const i = $("#newf"); if (addFolder(i.value)) relib(); else { i.focus(); i.select(); } }
+  else if (act === "mvnew") { const row = b.closest(".sheet"), v = $(".newin input", row).value; if (v.trim()) { moveSheet(row.dataset.p, v); relib(); } }
+  else if (act === "reset") {
+    if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); b.textContent = "本当に戻す？（もう一度押す）"; b.classList.add("warn"); return; }
+    LAYOUT = blankLayout(); write(K.layout, LAYOUT); resetArmed = 0; relib();
+  }
+  else sheetAct(act, b);
+});
+function relib() { const y = window.scrollY; renderLib(false); window.scrollTo(0, y); }
+
+// ---------- シートの md を読む ----------
+function inline(s) {
+  return s.split(/(`[^`]+`)/).map((seg, i) => i % 2 ? `<code>${esc(seg.slice(1, -1))}</code>`
+    : esc(seg).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*\w])\*(?!\s)([^*]+?)\*(?!\*)/g, "$1<em>$2</em>")).join("");
+}
+function blocks(lines) {
+  // 段落と箇条書きに分ける
+  const out = [];
+  let para = null, list = null;
+  const endPara = () => { if (para) { out.push({ k: "p", t: para.join("\n") }); para = null; } };
+  const endList = () => { if (list) { out.push({ k: "ul", items: list }); list = null; } };
+  for (const raw of lines) {
+    if (!raw.trim()) { endPara(); endList(); continue; }
+    const m = raw.match(/^(\s*)[-*+]\s+(.*)$/);
+    if (m) { endPara(); (list = list || []).push({ d: Math.min(2, Math.floor(m[1].replace(/\t/g, "    ").length / 2)), t: m[2] }); continue; }
+    if (list && /^\s+\S/.test(raw)) { list[list.length - 1].t += " " + raw.trim(); continue; }
+    endList();
+    (para = para || []).push(raw.trim());
+  }
+  endPara(); endList();
+  return out;
+}
+function parseSheet(md) {
+  const lines = md.replace(/\r\n?/g, "\n").split("\n");
+  let i = 0;
+  while (i < lines.length && !lines[i].trim()) i++;
+  // 1 行目の前に「元記事: <URL>」があれば、元記事へのリンクにする
+  let url = "";
+  for (let m; i < lines.length && (m = lines[i].match(/^\s*(?:元記事|出典|source)\s*[:：]\s*(\S+)/i) || !lines[i].trim()); i++) if (m && m[1]) url = m[1];
+  const title = (lines[i++] || "").replace(/^#+\s*/, "").trim();
+  const parts = [];
+  let cur = { k: "intro", lines: [] };
+  const push = () => { if (cur.k === "sent" || cur.lines.some(l => l.trim())) parts.push(cur); };
+  for (; i < lines.length; i++) {
+    const L = lines[i];
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(L)) continue;
+    if (/^\s*<\/?(details|summary)\b[^>]*>.*$/i.test(L)) continue;  // 訳・解説のトグル（md の中の <details>）は、アプリの表示切り替えで代わりにする
+    let m = L.match(/^###\s+(\d+)\.\s*(.*)$/);
+    if (m) { push(); cur = { k: "sent", num: m[1], en: m[2], lines: [] }; continue; }
+    m = L.match(/^#{1,4}\s+(.*)$/);
+    if (m) { push(); parts.push({ k: "chap", t: m[1] }); cur = { k: "intro", lines: [] }; continue; }
+    cur.lines.push(L);
+  }
+  push();
+  return { title, url, parts };
+}
+const TAGS = [[/^(grammar|文法)$/i, "g"], [/^(word|words|単語|語彙|phrase|表現)$/i, "w"], [/^構造/, "s"]];
+function noteHtml(it) {
+  if (it.sec) {
+    const m = it.t.match(/^(.+?)\s+[:：]\s+([\s\S]*)$/);
+    return `<li class="d${it.d}"><span class="tag ${it.sec === "文法" ? "g" : "w"}">${it.sec}</span><span>${m ? `<strong>${inline(m[1])}</strong>　${inline(m[2])}` : inline(it.t)}</span></li>`;
+  }
+  // 「grammar：」「word：」「構造（如何 以下）：」「補足：」のような見出しをラベルにする
+  const m = it.t.match(/^([A-Za-z]+|[぀-ヿ一-鿿][^：:`]{0,15})\s*[：:]\s*([\s\S]*)$/);
+  let tag = "", body = it.t;
+  if (m) {
+    const hit = TAGS.find(([re]) => re.test(m[1]));
+    tag = `<span class="tag ${hit ? hit[1] : ""}">${esc(m[1])}</span>`;
+    body = m[2];
+  }
+  return `<li class="d${it.d}">${tag}<span>${inline(body)}</span></li>`;
+}
+function genericHtml(lines) {
+  return blocks(lines).map(b => b.k === "p" ? `<p>${inline(b.t).replace(/\n/g, "<br>")}</p>`
+    : `<ul>${b.items.map(it => `<li>${inline(it.t)}</li>`).join("")}</ul>`).join("");
+}
+function sentHtml(part, idx) {
+  let py = "", expectTr = false, sec = "";
+  const tr = [], other = [], notes = [];
+  for (const b of blocks(part.lines)) {
+    if (b.k === "ul") { notes.push(...b.items.map(it => Object.assign({ sec }, it))); continue; }
+    const t = b.t.trim();
+    const hd = t.match(/^\*\*\s*(単語|文法|語彙|表現)\s*\*\*$/);
+    if (hd) { sec = hd[1] === "文法" ? "文法" : "単語"; continue; }
+    if (/^\*\*\s*(日本語訳|訳|translation)\s*\*\*$/i.test(t)) { expectTr = true; continue; }
+    const bold = t.match(/^\*\*([\s\S]+)\*\*$/);
+    if (!py && !tr.length && !bold && /^\*[^*\s][\s\S]*\*$/.test(t)) { py = t.slice(1, -1); continue; }
+    if (bold && !notes.length && !other.length) { tr.push(bold[1]); continue; }
+    if ((expectTr || !tr.length) && !notes.length) { tr.push(t); expectTr = false; continue; }
+    other.push(t);
+  }
+  return `<article class="card" id="c${idx}" data-i="${idx}" data-num="${esc(part.num)}"><div class="num">${esc(part.num)}</div><div>
+    <p class="en">${inline(part.en)}</p>${py ? `<p class="py">${inline(py)}</p>` : ""}
+    ${tr.length ? `<div class="tr" title="クリックで訳を表示">${tr.map(t => `<p>${inline(t).replace(/\n/g, "<br>")}</p>`).join("")}</div>` : ""}
+    ${other.map(t => `<p class="other">${inline(t).replace(/\n/g, "<br>")}</p>`).join("")}
+    ${tr.length || notes.length ? `<button class="btn nbtn" data-act="note">訳・解説を見る</button>` : ""}${notes.length ? `<ul class="notes">${notes.map(noteHtml).join("")}</ul>` : ""}
+  </div></article>`;
+}
+
+// ---------- シートを開く ----------
+const cache = new Map();
+function applyPrefs() {
+  document.body.classList.toggle("hide-tr", !PREFS.tr);
+  document.body.classList.toggle("hide-notes", !PREFS.notes);
+  document.documentElement.style.setProperty("--z", ZOOM[PREFS.z] || 1);
+  const set = (a, v) => { const b = $(`[data-act="${a}"]`, bar); if (b) b.setAttribute("aria-pressed", v); };
+  set("tr", PREFS.tr); set("notes", PREFS.notes);
+}
+async function openSheet(p) {
+  if (io) { io.disconnect(); io = null; }
+  const s = byPath(p);
+  setBar(`<a class="back" href="#/">← 一覧</a><span class="ttl"></span>`);
+  if (!s) { app.innerHTML = `<div class="wrap"><p class="err">このシートは見つかりませんでした。</p><p><a href="#/">一覧に戻る</a></p></div>`; return; }
+  const want = location.hash;
+  let md = cache.get(p);
+  if (md === undefined) {
+    app.innerHTML = `<div class="wrap"><p class="none">読み込み中…</p></div>`;
+    try { const r = await fetch("sheets/" + p.split("/").map(encodeURIComponent).join("/")); if (!r.ok) throw new Error(r.status); md = await r.text(); cache.set(p, md); }
+    catch (e) { app.innerHTML = `<div class="wrap"><p class="err">シートを読めませんでした（${esc(e.message)}）。</p></div>`; return; }
+    if (location.hash !== want) return;
+  }
+  const doc = parseSheet(md);
+  const title = doc.title || s.t;
+  const folder = folderOf(s);
+  document.title = title + " — Reading Sheets";
+  document.body.className = s.l === "zh" ? "zh" : "";
+  setBar(`<a class="back" href="#/">← <span>一覧</span></a><span class="ttl">${esc(title)}</span>
+    <div class="seg"><button class="btn" data-act="tr" aria-pressed="${PREFS.tr}" title="日本語訳を表示する／隠す">訳</button>
+    <button class="btn" data-act="notes" aria-pressed="${PREFS.notes}" title="文法・単語の解説を表示する／隠す">解説</button>
+    <button class="btn sq" data-act="zm" aria-label="文字を小さく">A−</button><button class="btn sq" data-act="zp" aria-label="文字を大きく">A+</button></div>`);
+  const ps = POS[p];
+  let h = `<div class="wrap"><header class="shead"><div class="ch">${esc(folder)}</div><h1>${inline(title)}</h1>
+    <div class="m"><span>${s.n} 文</span>${s.c !== folder ? `<span>${esc(s.c)}</span>` : ""}${/^https?:\/\//.test(doc.url) ? `<a href="${esc(doc.url)}" target="_blank" rel="noopener">元記事を開く ↗</a>` : ""}</div></header>`;
+  if (ps && ps.i > 0) h += `<div class="banner"><span>前回は <b>#${esc(ps.num || ps.i + 1)}</b> まで読みました</span><button class="btn" data-act="resume">続きから</button></div>`;
+  h += `<p class="help">まず英文だけを読み、各文の「訳・解説を見る」で答え合わせをします。上の「訳」「解説」で、すべての文の表示をまとめて切り替えられます。</p>`;
+  let idx = 0;
+  for (const part of doc.parts) {
+    if (part.k === "intro") { const g = genericHtml(part.lines); if (g) h += `<div class="intro">${g}</div>`; }
+    else if (part.k === "chap") h += `<h2 class="chap">${inline(part.t)}</h2>`;
+    else h += sentHtml(part, idx++);
+  }
+  h += `<div class="end"><a class="btn" href="#/">一覧に戻る</a></div></div>`;
+  app.innerHTML = h;
+  applyPrefs();
+  window.scrollTo(0, 0);
+  write(K.last, { p });
+  track(p, idx);
+}
+function track(p, total) {
+  // 読んでいる位置（画面の上の方にある文）を覚える。開いた直後の位置では上書きしない
+  let armed = false;
+  const arm = () => { armed = true; };
+  ["wheel", "touchmove", "keydown"].forEach(ev => window.addEventListener(ev, arm, { once: true, passive: true }));
+  const seen = new Set();
+  io = new IntersectionObserver(es => {
+    for (const e of es) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+    if (!armed || !seen.size) return;
+    const top = [...seen].reduce((a, b) => (a.offsetTop <= b.offsetTop ? a : b));
+    const i = +top.dataset.i, prev = POS[p] || {};
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { POS[p] = { i, num: top.dataset.num, m: Math.max(prev.m || 0, i), n: total, t: Date.now() }; write(K.pos, POS); }, 300);
+  }, { rootMargin: "-15% 0px -70% 0px" });
+  $$(".card", app).forEach(c => io.observe(c));
+  track.arm = arm;
+}
+function sheetAct(act, b) {
+  if (act === "tr" || act === "notes") {  // まとめて切り替えたら、文ごとに開いたものは閉じ直す
+    PREFS[act] = !PREFS[act];
+    $$(".card.show-tr, .card.show-notes").forEach(c => { c.classList.toggle("show-tr", false); c.classList.toggle("show-notes", false); });
+    $$(".nbtn").forEach(x => { x.textContent = "訳・解説を見る"; });
+  }
+  else if (act === "zm") PREFS.z = Math.max(0, PREFS.z - 1);
+  else if (act === "zp") PREFS.z = Math.min(ZOOM.length - 1, PREFS.z + 1);
+  else if (act === "note") {  // その文の訳と解説を開く／閉じる
+    const c = b.closest(".card"), on = !c.classList.contains("show-tr");
+    c.classList.toggle("show-tr", on); c.classList.toggle("show-notes", on);
+    b.textContent = on ? "閉じる" : "訳・解説を見る"; return;
+  }
+  else if (act === "resume") {
+    const m = location.hash.match(/^#\/s\/(.+)$/), ps = m && POS[decodeURIComponent(m[1])], el = ps && $("#c" + ps.i);
+    if (el) { track.arm && track.arm(); el.scrollIntoView({ behavior: "smooth", block: "start" }); b.closest(".banner").remove(); }
+    return;
+  } else return;
+  write(K.prefs, PREFS);
+  applyPrefs();
+}
+function sheetClick(e) {
+  const tr = e.target.closest(".tr");
+  if (tr && !PREFS.tr) tr.closest(".card").classList.toggle("show-tr");
+}
+bar.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) sheetAct(b.dataset.act, b); });
+
+// ---------- 起動 ----------
+(async () => {
+  try {
+    const r = await fetch("sheets.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    SHEETS = (await r.json()).sheets || [];
+  } catch (e) {
+    app.innerHTML = `<div class="wrap"><p class="err">シートの一覧（sheets.json）を読めませんでした。手元で見るときは、リポジトリで
+      <code>python3 tools/build.py</code> を実行してから <code>python3 -m http.server -d site</code> で開いてください。</p></div>`;
+    return;
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
